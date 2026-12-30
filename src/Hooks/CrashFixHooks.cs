@@ -1,6 +1,8 @@
 ﻿using System;
+using HUD;
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
+using MonoMod.RuntimeDetour;
 using MoreSlugcats;
 using UnityEngine;
 
@@ -20,6 +22,13 @@ namespace MapExporterNew.Hooks
             On.Watcher.WatcherRoomSpecificScript.WRSA_J01.UpdateObjects += WRSA_J01_UpdateObjects;
             IL.GhostCreatureSedater.Update += GhostCreatureSedater_Update;
             On.ShelterDoor.ctor += ShelterDoor_ctor;
+            _ = new Hook(typeof(CLOracleBehavior).GetProperty(nameof(CLOracleBehavior.dialogBox)).GetGetMethod(), CLOracleBehavior_get_dialogBox);
+        }
+
+        private static DialogBox CLOracleBehavior_get_dialogBox(Func<CLOracleBehavior, DialogBox> orig, CLOracleBehavior self)
+        {
+            // No dialog box for you!
+            return null;
         }
 
         private static void ShelterDoor_ctor(On.ShelterDoor.orig_ctor orig, ShelterDoor self, Room room)
