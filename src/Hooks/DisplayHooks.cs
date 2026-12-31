@@ -30,7 +30,7 @@ namespace MapExporterNew.Hooks
 
         private static void RockAndSpearSeeding(On.Room.orig_LoadFromDataString orig, Room self, string[] lines)
         {
-            if (self.world != null)
+            if (self.abstractRoom.world != null)
             {
                 int roomIndex = self.abstractRoom.index - self.abstractRoom.world.firstRoomIndex;
                 UnityEngine.Random.State state = UnityEngine.Random.state;
@@ -116,74 +116,81 @@ namespace MapExporterNew.Hooks
 
         private static void EffectsBlacklistAndSeeding(On.Room.orig_Loaded orig, Room self)
         {
-            for (int i = self.roomSettings.effects.Count - 1; i >= 0; i--)
+            if (self.abstractRoom.world != null)
             {
-                if (self.roomSettings.effects[i].type == RoomSettings.RoomEffect.Type.VoidSea) self.roomSettings.effects.RemoveAt(i); // breaks with no player
-                else if (self.roomSettings.effects[i].type.ToString() == "CGCameraZoom") self.roomSettings.effects.RemoveAt(i); // bad for screenies
-            }
-            List<PlacedObject> reactivateLater = [];
-            foreach (var item in self.roomSettings.placedObjects)
-            {
-                if (item.type == PlacedObject.Type.FlyLure
-                    || item.type == PlacedObject.Type.JellyFish
-                    || item.type == PlacedObject.Type.BubbleGrass
-                    || item.type == PlacedObject.Type.TempleGuard
-                    || item.type == PlacedObject.Type.StuckDaddy
-                    || item.type == PlacedObject.Type.Hazer
-                    || item.type == PlacedObject.Type.Vine
-                    || item.type == PlacedObject.Type.ScavengerOutpost
-                    || item.type == PlacedObject.Type.DeadTokenStalk
-                    || item.type == PlacedObject.Type.SeedCob
-                    || item.type == PlacedObject.Type.DeadSeedCob
-                    || item.type == PlacedObject.Type.DeadHazer
-                    || item.type == PlacedObject.Type.HangingPearls
-                    || item.type == PlacedObject.Type.VultureGrub
-                    || item.type == PlacedObject.Type.HangingPearls
-                    || item.type == PlacedObject.Type.DeadVultureGrub
-                    || (ModManager.DLCShared && (
-                        item.type == DLCSharedEnums.PlacedObjectType.BigJellyFish
-                        || item.type == DLCSharedEnums.PlacedObjectType.GlowWeed
-                        || item.type == DLCSharedEnums.PlacedObjectType.GooieDuck
-                        || item.type == DLCSharedEnums.PlacedObjectType.RotFlyPaper
-                        || item.type == DLCSharedEnums.PlacedObjectType.LillyPuck
-                        || item.type == DLCSharedEnums.PlacedObjectType.Stowaway
-                    )
-                    || (ModManager.MSC &&
-                        item.type == MoreSlugcatsEnums.PlacedObjectType.DevToken
-                        || item.type == MoreSlugcatsEnums.PlacedObjectType.MoonCloak
-                        || item.type == MoreSlugcatsEnums.PlacedObjectType.HRGuard
-                    ))
-                )
-                    self.waitToEnterAfterFullyLoaded = Mathf.Max(self.waitToEnterAfterFullyLoaded, 20);
-
-                if (item.type == PlacedObject.Type.Pomegranate 
-                    || item.type == PlacedObject.Type.PomegranateVine 
-                    || item.type == PlacedObject.Type.RippleStalk 
-                    || item.type == PlacedObject.Type.RippleTree)
-                    self.waitToEnterAfterFullyLoaded = Mathf.Max(self.waitToEnterAfterFullyLoaded, 40);
-
-                // Fuck you
-                if (item.active)
+                for (int i = self.roomSettings.effects.Count - 1; i >= 0; i--)
                 {
-                    if (ModManager.DLCShared && item.type == DLCSharedEnums.PlacedObjectType.Stowaway)
+                    if (self.roomSettings.effects[i].type == RoomSettings.RoomEffect.Type.VoidSea) self.roomSettings.effects.RemoveAt(i); // breaks with no player
+                    else if (self.roomSettings.effects[i].type.ToString() == "CGCameraZoom") self.roomSettings.effects.RemoveAt(i); // bad for screenies
+                }
+                List<PlacedObject> reactivateLater = [];
+                foreach (var item in self.roomSettings.placedObjects)
+                {
+                    if (item.type == PlacedObject.Type.FlyLure
+                        || item.type == PlacedObject.Type.JellyFish
+                        || item.type == PlacedObject.Type.BubbleGrass
+                        || item.type == PlacedObject.Type.TempleGuard
+                        || item.type == PlacedObject.Type.StuckDaddy
+                        || item.type == PlacedObject.Type.Hazer
+                        || item.type == PlacedObject.Type.Vine
+                        || item.type == PlacedObject.Type.ScavengerOutpost
+                        || item.type == PlacedObject.Type.DeadTokenStalk
+                        || item.type == PlacedObject.Type.SeedCob
+                        || item.type == PlacedObject.Type.DeadSeedCob
+                        || item.type == PlacedObject.Type.DeadHazer
+                        || item.type == PlacedObject.Type.HangingPearls
+                        || item.type == PlacedObject.Type.VultureGrub
+                        || item.type == PlacedObject.Type.HangingPearls
+                        || item.type == PlacedObject.Type.DeadVultureGrub
+                        || (ModManager.DLCShared && (
+                            item.type == DLCSharedEnums.PlacedObjectType.BigJellyFish
+                            || item.type == DLCSharedEnums.PlacedObjectType.GlowWeed
+                            || item.type == DLCSharedEnums.PlacedObjectType.GooieDuck
+                            || item.type == DLCSharedEnums.PlacedObjectType.RotFlyPaper
+                            || item.type == DLCSharedEnums.PlacedObjectType.LillyPuck
+                            || item.type == DLCSharedEnums.PlacedObjectType.Stowaway
+                        )
+                        || (ModManager.MSC &&
+                            item.type == MoreSlugcatsEnums.PlacedObjectType.DevToken
+                            || item.type == MoreSlugcatsEnums.PlacedObjectType.MoonCloak
+                            || item.type == MoreSlugcatsEnums.PlacedObjectType.HRGuard
+                        ))
+                    )
+                        self.waitToEnterAfterFullyLoaded = Mathf.Max(self.waitToEnterAfterFullyLoaded, 20);
+
+                    if (item.type == PlacedObject.Type.Pomegranate 
+                        || item.type == PlacedObject.Type.PomegranateVine 
+                        || item.type == PlacedObject.Type.RippleStalk 
+                        || item.type == PlacedObject.Type.RippleTree)
+                        self.waitToEnterAfterFullyLoaded = Mathf.Max(self.waitToEnterAfterFullyLoaded, 40);
+
+                    // Fuck you
+                    if (item.active)
                     {
-                        item.active = false;
-                        reactivateLater.Add(item);
+                        if (ModManager.DLCShared && item.type == DLCSharedEnums.PlacedObjectType.Stowaway)
+                        {
+                            item.active = false;
+                            reactivateLater.Add(item);
+                        }
                     }
+
                 }
 
+                // Seed for rocks and spears so we don't get random changes in git diffs
+                int roomIndex = self.abstractRoom.index - self.abstractRoom.world.firstRoomIndex;
+                UnityEngine.Random.State state = UnityEngine.Random.state;
+                UnityEngine.Random.InitState(roomIndex);
+                orig(self);
+                UnityEngine.Random.state = state;
+
+                foreach (var item in reactivateLater)
+                {
+                    item.active = true;
+                }
             }
-
-            // Seed for rocks and spears so we don't get random changes in git diffs
-            int roomIndex = self.abstractRoom.index - self.abstractRoom.world.firstRoomIndex;
-            UnityEngine.Random.State state = UnityEngine.Random.state;
-            UnityEngine.Random.InitState(roomIndex);
-            orig(self);
-            UnityEngine.Random.state = state;
-
-            foreach (var item in reactivateLater)
+            else
             {
-                item.active = true;
+                orig(self);
             }
         }
 

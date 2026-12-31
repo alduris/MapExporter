@@ -22,7 +22,29 @@ namespace MapExporterNew.Hooks
             On.Watcher.WatcherRoomSpecificScript.WRSA_J01.UpdateObjects += WRSA_J01_UpdateObjects;
             IL.GhostCreatureSedater.Update += GhostCreatureSedater_Update;
             On.ShelterDoor.ctor += ShelterDoor_ctor;
+            IL.CreatureSpecificAImap.LoadFromCompressedFloatGrid += CreatureSpecificAImap_LoadFromCompressedFloatGrid;
             _ = new Hook(typeof(CLOracleBehavior).GetProperty(nameof(CLOracleBehavior.dialogBox)).GetGetMethod(), CLOracleBehavior_get_dialogBox);
+        }
+
+        private static void CreatureSpecificAImap_LoadFromCompressedFloatGrid(ILContext il)
+        {
+            // Goal: prevent weird index out of bounds crash when the room AI float array is malformed
+            var c = new ILCursor(il);
+            ILLabel brTo = c.DefineLabel();
+
+            // Match spot
+            c.GotoNext(MoveType.AfterLabel, x => x.MatchLdarg(0), x => x.MatchLdfld<CreatureSpecificAImap>(nameof(CreatureSpecificAImap.floatGrid)));
+
+            // Define break condition
+            c.Emit(OpCodes.Ldloc_0);
+            c.Emit(OpCodes.Ldarg_1);
+            c.EmitDelegate((int ptr, float[] floatArray) => ptr < floatArray.Length);
+
+            // Add break logic
+            c.Emit(OpCodes.Brtrue, brTo);
+            c.Emit(OpCodes.Ret);
+            c.MarkLabel(brTo);
+
         }
 
         private static DialogBox CLOracleBehavior_get_dialogBox(Func<CLOracleBehavior, DialogBox> orig, CLOracleBehavior self)
